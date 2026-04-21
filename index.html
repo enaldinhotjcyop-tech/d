@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>PS1 Web Emulator</title>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+    }
+    #menu {
+      margin-top: 50px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #game {
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>PS1 Emulator Web</h1>
+
+<div id="menu">
+  <button onclick="startGame()">Start Game</button>
+  <br>
+  <label>Velocidade: </label>
+  <input type="range" min="0.5" max="2" step="0.1" value="1" id="speed" onchange="setSpeed(this.value)">
+  <span id="speedValue">1x</span>
+</div>
+
+<div id="game">
+  <div id="emulator"></div>
+  <br>
+  <button onclick="saveGame()">Salvar</button>
+  <button onclick="loadGame()">Carregar</button>
+</div>
+
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+<script>
+
+let gameStarted = false;
+
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
+
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+
+  EJS_player = '#emulator';
+  EJS_core = 'psx';
+  EJS_gameUrl = 'game.bin'; // coloque seu jogo aqui
+  EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+  EJS_startOnLoaded = true;
+
+  let script = document.createElement('script');
+  script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+  document.body.appendChild(script);
+}
+
+function setSpeed(val) {
+  document.getElementById('speedValue').innerText = val + 'x';
+  if (typeof EJS_emulator !== 'undefined') {
+    EJS_emulator.setSpeed(parseFloat(val));
+  }
+}
+
+function saveGame() {
+  if (typeof EJS_emulator !== 'undefined') {
+    let state = EJS_emulator.saveState();
+    localStorage.setItem('ps1_save', state);
+    alert('Jogo salvo!');
+  }
+}
+
+function loadGame() {
+  if (typeof EJS_emulator !== 'undefined') {
+    let state = localStorage.getItem('ps1_save');
+    if (state) {
+      EJS_emulator.loadState(state);
+      alert('Save carregado!');
+    } else {
+      alert('Nenhum save encontrado');
+    }
+  }
+}
+
+// Suporte a controle automático via EmulatorJS
+
+</script>
+
+</body>
+</html>
